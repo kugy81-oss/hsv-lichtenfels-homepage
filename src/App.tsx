@@ -21,8 +21,8 @@ export default function App() {
   const [turniere, setTurniere] = useState<Turnier[]>([]);
   const [seminare, setSeminare] = useState<SeminarEvent[]>([]);
   const [aushaenge, setAushaenge] = useState<Aushang[]>([]);
-  const [thsAktiv, setThsAktiv] = useState(true);
-  const [roAktiv, setRoAktiv] = useState(true);
+  const [thsAktiv, setThsAktiv] = useState(false);
+  const [roAktiv, setRoAktiv] = useState(false);
 
   useEffect(() => {
     void (async () => {
