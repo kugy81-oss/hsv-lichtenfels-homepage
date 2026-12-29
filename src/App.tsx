@@ -22,6 +22,8 @@ export default function App() {
   const [turniere, setTurniere] = useState<Turnier[]>([]);
   const [seminare, setSeminare] = useState<SeminarEvent[]>([]);
   const [aushaenge, setAushaenge] = useState<Aushang[]>([]);
+  const [thsAktiv, setThsAktiv] = useState(true);
+  const [roAktiv, setRoAktiv] = useState(true);
 
   useEffect(() => {
     void (async () => {
@@ -86,6 +88,10 @@ export default function App() {
             erstelltAm: r.ErstelltAm || '',
           }))
         );
+        if (d.meldeConfig) {
+          setThsAktiv(d.meldeConfig.thsAktiv !== false);
+          setRoAktiv(d.meldeConfig.roAktiv !== false);
+        }
       } catch {
         // Offline / API nicht erreichbar: statische Inhalte bleiben sichtbar
       }
@@ -120,8 +126,8 @@ export default function App() {
       turniere={turniere}
       seminare={seminare}
       aushaenge={aushaenge}
-      thsAnmeldungAktiv={true}
-      roAnmeldungAktiv={true}
+      thsAnmeldungAktiv={thsAktiv}
+      roAnmeldungAktiv={roAktiv}
       onSubmitKontakt={handleSubmitKontakt}
       onOpenGuestPortal={() => {
         window.location.href = GUEST_URL;
