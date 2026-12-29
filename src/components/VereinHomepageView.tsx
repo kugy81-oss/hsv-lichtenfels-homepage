@@ -10,6 +10,8 @@ import {
   Megaphone,
   ShieldCheck,
   Trophy,
+  Users,
+  X,
 } from 'lucide-react';
 import type { Aushang, SeminarEvent, Training, Turnier } from '../types';
 
@@ -45,6 +47,32 @@ export function VereinHomepageView({
 }: VereinHomepageViewProps) {
   const [page, setPage] = useState<'start' | 'events' | 'impressum' | 'datenschutz'>('start');
   const [showMail, setShowMail] = useState(false);
+  const [selectedDetail, setSelectedDetail] = useState<{
+    kind: 'training' | 'allgemein' | 'turnier' | 'seminar';
+    title: string;
+    badge: string;
+    date: string;
+    time?: string;
+    location?: string;
+    description?: string;
+    anmeldungen: number;
+    maxTeilnehmer?: number;
+    meldeschluss?: string;
+    canDirectRegister?: boolean;
+    kontaktThema: string;
+  } | null>(null);
+  const openExternalRequest = (ev: NonNullable<typeof selectedDetail>) => {
+    setSelectedDetail(null);
+    setKThema(ev.kontaktThema);
+    setKNachricht(
+      `Hallo HSV Lichtenfels,\nich möchte gerne eine externe Teilnahme anfragen für:\n${ev.title} am ${ev.date}${ev.time ? ` (${ev.time})` : ''}.\n\nMein Hund / Erfahrung: `
+    );
+    setKSent(false);
+    setPage('start');
+    window.setTimeout(() => {
+      document.getElementById('kontakt')?.scrollIntoView({ behavior: 'smooth' });
+    }, 80);
+  };
   const openPage = (next: 'start' | 'events' | 'impressum' | 'datenschutz') => {
     setPage(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -772,30 +800,39 @@ export function VereinHomepageView({
                       <p className="text-slate-500">Aktuell keine Trainings geplant.</p>
                     ) : (
                       upcomingSportTrainings.map((tr) => (
-                        <div
+                        <button
                           key={tr.id}
-                          className="flex items-start justify-between gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200/60"
+                          type="button"
+                          onClick={() =>
+                            setSelectedDetail({
+                              kind: 'training',
+                              title: tr.thema,
+                              badge: tr.sportart,
+                              date: tr.datum,
+                              time: tr.uhrzeit ? (tr.ende ? `${tr.uhrzeit}–${tr.ende}` : tr.uhrzeit) : undefined,
+                              location: tr.ort,
+                              anmeldungen: tr.anmeldungen ?? 0,
+                              kontaktThema:
+                                tr.sportart === 'THS'
+                                  ? 'Probetraining THS'
+                                  : tr.sportart === 'RO'
+                                    ? 'Probetraining Rally Obedience'
+                                    : 'Unterordnung / BH / Basis',
+                            })
+                          }
+                          className="flex w-full items-start justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left ring-1 ring-slate-200/60 transition hover:bg-blue-50/40 hover:ring-blue-300"
                         >
                           <div>
                             <div className="font-bold text-slate-900">{tr.thema}</div>
                             <div className="text-[11px] text-slate-500">
                               {tr.datum}
-                              {tr.uhrzeit ? ` · ${tr.uhrzeit}` : ''} ·{' '}
-                              <a
-                                href={getMapsUrl(tr.ort)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-0.5 font-medium text-blue-700 hover:underline"
-                              >
-                                <MapPin className="h-3 w-3 shrink-0" />
-                                {getLocationLabel(tr.ort)}
-                              </a>
+                              {tr.uhrzeit ? ` · ${tr.uhrzeit}` : ''} · {getLocationLabel(tr.ort)}
                             </div>
                           </div>
                           <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-800">
                             {tr.sportart}
                           </span>
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>
@@ -812,25 +849,29 @@ export function VereinHomepageView({
                       <p className="text-slate-500">Aktuell keine weiteren Vereinstermine.</p>
                     ) : (
                       upcomingAllgemein.map((tr) => (
-                        <div
+                        <button
                           key={tr.id}
-                          className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200/60"
+                          type="button"
+                          onClick={() =>
+                            setSelectedDetail({
+                              kind: 'allgemein',
+                              title: tr.thema,
+                              badge: 'Vereinstermin',
+                              date: tr.datum,
+                              time: tr.uhrzeit ? (tr.ende ? `${tr.uhrzeit}–${tr.ende}` : tr.uhrzeit) : undefined,
+                              location: tr.ort,
+                              anmeldungen: tr.anmeldungen ?? 0,
+                              kontaktThema: 'Allgemeine Anfrage',
+                            })
+                          }
+                          className="block w-full rounded-xl bg-white px-3 py-2 text-left ring-1 ring-slate-200/60 transition hover:bg-blue-50/40 hover:ring-blue-300"
                         >
                           <div className="font-bold text-slate-900">{tr.thema}</div>
                           <div className="text-[11px] text-slate-500">
                             {tr.datum}
-                            {tr.uhrzeit ? ` · ${tr.uhrzeit}` : ''} ·{' '}
-                            <a
-                              href={getMapsUrl(tr.ort)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-0.5 font-medium text-blue-700 hover:underline"
-                            >
-                              <MapPin className="h-3 w-3 shrink-0" />
-                              {getLocationLabel(tr.ort)}
-                            </a>
+                            {tr.uhrzeit ? ` · ${tr.uhrzeit}` : ''} · {getLocationLabel(tr.ort)}
                           </div>
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>
@@ -869,9 +910,26 @@ export function VereinHomepageView({
                       <p className="text-slate-500">Aktuell keine anstehenden Turniere.</p>
                     ) : (
                       upcomingTurniere.slice(0, 4).map((t) => (
-                        <div
+                        <button
                           key={t.id}
-                          className="flex items-start justify-between gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200/60"
+                          type="button"
+                          onClick={() =>
+                            setSelectedDetail({
+                              kind: 'turnier',
+                              title: t.name || t.verein,
+                              badge: `${t.sportart}-Turnier`,
+                              date: t.datumBis && t.datumBis !== t.datum ? `${t.datum} – ${t.datumBis}` : t.datum,
+                              location: t.verein,
+                              description: t.richter ? `Richter: ${t.richter}` : undefined,
+                              anmeldungen: t.anmeldungen ?? 0,
+                              meldeschluss: t.meldeschluss,
+                              canDirectRegister:
+                                Boolean(t.istHeimturnier || t.verein.toLowerCase().includes('lichtenfels')) &&
+                                ((t.sportart === 'THS' && thsAnmeldungAktiv) || (t.sportart === 'RO' && roAnmeldungAktiv)),
+                              kontaktThema: 'Turnier / Seminar',
+                            })
+                          }
+                          className="flex w-full items-start justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left ring-1 ring-slate-200/60 transition hover:bg-blue-50/40 hover:ring-blue-300"
                         >
                           <div>
                             <div className="font-bold text-slate-900">{t.name || t.verein}</div>
@@ -882,7 +940,7 @@ export function VereinHomepageView({
                           <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-800">
                             {t.sportart}
                           </span>
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>
@@ -908,15 +966,29 @@ export function VereinHomepageView({
                       <p className="text-slate-500">Aktuell keine Seminare geplant.</p>
                     ) : (
                       upcomingSeminare.slice(0, 4).map((s) => (
-                        <div
+                        <button
                           key={s.seminarId}
-                          className="rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200/60"
+                          type="button"
+                          onClick={() =>
+                            setSelectedDetail({
+                              kind: 'seminar',
+                              title: s.thema,
+                              badge: 'Seminar',
+                              date: s.datum,
+                              description: s.beschreibung,
+                              anmeldungen: s.anmeldungen ?? 0,
+                              maxTeilnehmer: s.maxTeilnehmer,
+                              canDirectRegister: true,
+                              kontaktThema: 'Turnier / Seminar',
+                            })
+                          }
+                          className="block w-full rounded-xl bg-white px-3 py-2 text-left ring-1 ring-slate-200/60 transition hover:bg-emerald-50/40 hover:ring-emerald-300"
                         >
                           <div className="font-bold text-slate-900">{s.thema}</div>
                           <div className="text-[11px] text-slate-500">
                             {s.datum} · Max. {s.maxTeilnehmer} Teilnehmer
                           </div>
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>
@@ -1102,6 +1174,105 @@ export function VereinHomepageView({
             </section>
           </main>
         </>
+      )}
+
+      {selectedDetail && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedDetail(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-800 ring-1 ring-blue-100">
+                  {selectedDetail.badge}
+                </span>
+                <h3 className="mt-2 text-lg font-extrabold text-slate-900">
+                  {selectedDetail.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedDetail(null)}
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Schließen"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-2.5 rounded-2xl bg-slate-50 p-4 text-xs text-slate-700 ring-1 ring-slate-200/70">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 shrink-0 text-blue-700" />
+                <span>
+                  <strong>Datum:</strong> {selectedDetail.date}
+                  {selectedDetail.time ? ` · ${selectedDetail.time}` : ''}
+                </span>
+              </div>
+              {selectedDetail.location && (
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 shrink-0 text-blue-700" />
+                  <a
+                    href={getMapsUrl(selectedDetail.location)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-blue-700 hover:underline"
+                  >
+                    {getLocationLabel(selectedDetail.location)} →
+                  </a>
+                </div>
+              )}
+              {selectedDetail.meldeschluss && (
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 shrink-0 text-amber-600" />
+                  <span>
+                    <strong>Meldeschluss:</strong> {fmtIsoDate(selectedDetail.meldeschluss)}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 shrink-0 text-emerald-700" />
+                <span>
+                  <strong>Anmeldungen:</strong> {selectedDetail.anmeldungen}
+                  {selectedDetail.maxTeilnehmer ? ` / ${selectedDetail.maxTeilnehmer} Plätze` : ''}{' '}
+                  <span className="text-slate-400">(ohne Namen, DSGVO-sicher)</span>
+                </span>
+              </div>
+              {selectedDetail.description && (
+                <p className="border-t border-slate-200 pt-2 text-[11px] leading-relaxed text-slate-600">
+                  {selectedDetail.description}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-5 flex flex-col gap-2">
+              {selectedDetail.canDirectRegister && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDetail(null);
+                    onOpenGuestPortal();
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                >
+                  Direkt zur Online-Anmeldung
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => openExternalRequest(selectedDetail)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800"
+              >
+                <Mail className="h-4 w-4" />
+                Anfrage zur externen Teilnahme
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <footer className="border-t border-slate-200 bg-white py-6">

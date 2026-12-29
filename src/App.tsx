@@ -45,6 +45,7 @@ export default function App() {
             ort: r.Ort || 'Vereinsgelände Schönsreuth',
             thema: r.Thema || 'Training',
             status: String(r.Status || 'Geplant').toLowerCase() === 'abgesagt' ? 'Abgesagt' : 'Geplant',
+            anmeldungen: Number(r.Anmeldungen) || 0,
           }))
         );
 
@@ -59,6 +60,7 @@ export default function App() {
           sportart,
           abgesagt: String(r.Abgesagt || '').toLowerCase() === 'ja',
           istHeimturnier: String(r.Heimturnier || r.Eigenes || '').toLowerCase() === 'ja',
+          anmeldungen: Number(r.Anmeldungen) || 0,
         });
 
         setTurniere([
@@ -73,6 +75,7 @@ export default function App() {
             datum: normalizeDate(r.datum),
             maxTeilnehmer: Number(r.max_teilnehmer) || 12,
             beschreibung: r.beschreibung || '',
+            anmeldungen: Number(r.Anmeldungen) || 0,
           }))
         );
 

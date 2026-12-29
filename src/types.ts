@@ -8,6 +8,7 @@ export interface Training {
   ort: string;
   thema: string;
   status: 'Geplant' | 'Abgesagt';
+  anmeldungen?: number;
 }
 
 export interface Turnier {
@@ -21,6 +22,7 @@ export interface Turnier {
   sportart: 'THS' | 'RO';
   abgesagt?: boolean;
   istHeimturnier?: boolean;
+  anmeldungen?: number;
 }
 
 export interface SeminarEvent {
@@ -29,6 +31,7 @@ export interface SeminarEvent {
   datum: string;
   maxTeilnehmer: number;
   beschreibung?: string;
+  anmeldungen?: number;
 }
 
 export interface Aushang {
