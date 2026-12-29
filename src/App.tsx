@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { VereinHomepageView } from './components/VereinHomepageView';
 import type { Aushang, SeminarEvent, Training, Turnier } from './types';
 
-// Nach der Strato-Domain-Umstellung (Option B) hier auf https://app.hsv-lichtenfels.de/... ändern
-const APP_URL = 'https://kugy81-oss.github.io/hundesport-manager/';
-const GUEST_URL = 'https://kugy81-oss.github.io/hundesport-manager/gast/';
+const APP_URL = 'https://app.hsv-lichtenfels.de/';
+const GUEST_URL = 'https://app.hsv-lichtenfels.de/gast/';
 const API_URL =
   'https://script.google.com/macros/s/AKfycbzjPhAIFtsUBCYk-sNbD-WUmBBRnIAvLZfWYxgN_3dmuuPbBIodcp_GIJtOIhqiMIoh/exec';
 
