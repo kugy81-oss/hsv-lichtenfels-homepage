@@ -49,19 +49,25 @@ export default function App() {
           }))
         );
 
-        const mapTurnier = (sportart: 'THS' | 'RO') => (r: Record<string, string>, idx: number): Turnier => ({
-          id: r.ID || `${sportart}-${idx}`,
-          datum: normalizeDate(r.Datum),
-          datumBis: normalizeDate(r['Datum bis:'] || r.DatumBis),
-          meldeschluss: normalizeDate(r.Meldeschluss),
-          verein: r.Verein || r.Veranstalter || 'HSV Lichtenfels e.V.',
-          name: r.Name || r.Turniername || r.Verein || `${sportart}-Turnier`,
-          richter: r.Richter || '',
-          sportart,
-          abgesagt: String(r.Abgesagt || '').toLowerCase() === 'ja',
-          istHeimturnier: String(r.Heimturnier || r.Eigenes || '').toLowerCase() === 'ja',
-          anmeldungen: Number(r.Anmeldungen) || 0,
-        });
+        const mapTurnier = (sportart: 'THS' | 'RO') => (r: Record<string, string>, idx: number): Turnier => {
+          const verein = r['Verein-NR'] || r.Verein || r.Veranstalter || '';
+          const name = r['Name der Prüfung/Turnier'] || r.Name || r.Turniername || verein || `${sportart}-Turnier`;
+          return {
+            id: r.ID || `${sportart}-${r._row || idx}`,
+            datum: normalizeDate(r.Datum),
+            datumBis: normalizeDate(r['Datum bis:'] || r.DatumBis),
+            meldeschluss: normalizeDate(r.Meldeschluss),
+            verein: verein || 'Unbekannter Verein',
+            name,
+            richter: r.Richter || '',
+            sportart,
+            abgesagt: String(r.abgesagt || r.Abgesagt || '').trim().toLowerCase() === 'ja',
+            istHeimturnier:
+              String(r.Heimturnier || r.Eigenes || '').trim().toLowerCase() === 'ja' ||
+              verein.toLowerCase().includes('lichtenfels'),
+            anmeldungen: Number(r.Anmeldungen) || 0,
+          };
+        };
 
         setTurniere([
           ...(d.turniereTHS || []).map(mapTurnier('THS')),
